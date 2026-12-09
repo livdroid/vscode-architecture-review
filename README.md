@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="icon.png" alt="" width="80" height="80">
+</p>
+
 # Architecture Review
 
 Review how files in a folder work together. The extension traces imports, calls and shared rules across subfolders, then groups findings under file relationships, Clean Architecture, Clean Code, SOLID and DRY/KISS.
