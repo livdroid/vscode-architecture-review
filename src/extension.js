@@ -1,3 +1,4 @@
+const { configuredProvider, registerProviderPicker, providerSummary } = require('./provider')
 const vscode = require('vscode')
 const { createChats } = require('./chat')
 const { sessionCache } = require('./session')
@@ -5,11 +6,12 @@ const { randomUUID } = require('node:crypto')
 const { basename } = require('node:path').posix
 const { collect, digest } = require('./files')
 const { review, topics } = require('./review')
-const { request } = require('./codex')
+const { request } = require('./transport')
 const { render } = require('./panel')
 
 function activate(context) {
   const { window, workspace, commands } = vscode
+  context.subscriptions.push(registerProviderPicker(vscode, 'architectureCodex'))
   const openChat = createChats(vscode, context, 'architectureCodex')
   const cache = sessionCache(context)
   function cacheWarning(error) {
@@ -118,10 +120,12 @@ function activate(context) {
           if (!files.length) {current.message='No text files to review.';return}
           current.message = 'Reviewing ' + files.length + ' file(s)…'
           refresh()
-          const ask = (schema,prompt) => request(config.get('executable','codex'),schema,prompt,active.signal)
+          const provider = configuredProvider(config)
+          const ask = (schema,prompt) => request(provider,schema,prompt,active.signal)
           const report = await review(files,ask,message=>progress.report({message}),active.signal)
           active.signal.throwIfAborted()
           current.files = files.map(({uri,path,digest})=>({uri,path,digest}))
+          report.engine = providerSummary(provider)
           current.report = report
           current.message = undefined
           const saved = { report, skipped, files: current.files.map(f => ({ ...f, uri: f.uri.toString() })) }

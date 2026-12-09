@@ -8,6 +8,7 @@ function render(state) {
   let content = ''
   if (state.report) {
     const { findings, evaluable } = state.report
+    if (state.report.engine) content += '<p>' + escape(state.report.engine) + '</p>'
     content += '<p>' + state.files.length + ' file(s) reviewed · ' + findings.length + ' finding(s)</p>'
     for (const [key,label] of Object.entries(topics)) {
       const cards = findings.map((f,i) => {

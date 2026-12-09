@@ -1,8 +1,8 @@
 {
   "name": "architecture-codex",
-  "displayName": "Architecture Review with Codex",
+  "displayName": "Architecture Review",
   "description": "Review a folder recursively for dependencies and design principles.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "solid-local",
   "engines": {
     "vscode": "^1.85.0"
@@ -29,7 +29,7 @@
         {
           "type": "webview",
           "id": "architectureCodex.results",
-          "name": "Architecture Review with Codex",
+          "name": "Architecture Review",
           "contextualTitle": "Architecture"
         }
       ]
@@ -37,7 +37,7 @@
     "commands": [
       {
         "command": "architectureCodex.analyzeFolder",
-        "title": "Review folder with Codex",
+        "title": "Review folder",
         "category": "Architecture"
       },
       {
@@ -45,6 +45,12 @@
         "title": "Run folder review again",
         "category": "Architecture",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "architectureCodex.selectProvider",
+        "title": "Select review provider",
+        "category": "Architecture Review",
+        "icon": "$(settings-gear)"
       }
     ],
     "menus": {
@@ -60,11 +66,16 @@
           "command": "architectureCodex.rerun",
           "when": "view == architectureCodex.results",
           "group": "navigation"
+        },
+        {
+          "command": "architectureCodex.selectProvider",
+          "when": "view == architectureCodex.results",
+          "group": "navigation@20"
         }
       ]
     },
     "configuration": {
-      "title": "Architecture Review with Codex",
+      "title": "Architecture Review",
       "properties": {
         "architectureCodex.executable": {
           "type": "string",
@@ -89,6 +100,22 @@
             ".gradle"
           ],
           "description": "Exact directory names to skip under the selected folder. Clear this list to include them."
+        },
+        "architectureCodex.provider": {
+          "type": "string",
+          "enum": [
+            "codex",
+            "claude"
+          ],
+          "default": "codex",
+          "scope": "machine",
+          "description": "CLI used for reviews, fixes and new chats."
+        },
+        "architectureCodex.claudeExecutable": {
+          "type": "string",
+          "default": "claude",
+          "scope": "machine",
+          "description": "Command name or absolute path to the Claude Code executable."
         }
       }
     }
