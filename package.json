@@ -119,5 +119,9 @@
         }
       }
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/livdroid/vscode-architecture-review.git"
   }
 }

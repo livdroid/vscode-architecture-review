@@ -1,25 +1,45 @@
-# Folder architecture review for VS Code
+# Architecture Review
 
-Right-click a folder in the Explorer and select **Review folder**. The command palette offers the same action. Refresh repeats the last review. The report covers relationships between files, Clean Architecture, Clean Code, SOLID, and DRY/KISS. Each card explains a problem, suggests a change and links to the relevant lines. A relationship finding links at least two files. After changing a file, run the review again to follow updated locations.
+Review how files in a folder work together. The extension traces imports, calls and shared rules across subfolders, then groups findings under file relationships, Clean Architecture, Clean Code, SOLID and DRY/KISS.
 
-The recursive scan reads UTF-8 and BOM-marked UTF-16 text, including unsaved edits in open documents. The panel reports skipped items such as symlinks, binary or unreadable files, Git metadata, common private-key and environment filenames, and excluded dependency or build directories. Set `architectureCodex.excludedDirectories` to choose which directory names to skip.
+## Quick start
 
-The selected provider receives the text of included files. Large folders are split into batches. The extension preserves findings from each batch and compares the extracted evidence across batches. Cross-file findings therefore depend on the references retained during the initial review. You can cancel from the progress notification.
+1. Install VS Code 1.85+ and sign in to Codex CLI or Claude Code on the machine hosting the workspace.
+2. Clone this repository and run `npm run package` (Python 3 required). In VS Code, choose **Extensions: Install from VSIX…** and select the generated file.
+3. Open a trusted workspace. In the review view, use **Select review provider** to choose Codex or Claude Code.
 
-**Session reviews** opens earlier folder reports in the current workspace. The last reviewed folder is restored when the window reloads.
+Right-click a folder in the Explorer and select **Review folder**. Open a finding and click a filename to highlight the cited lines. **Ask a question** starts a chat about that finding. The selected CLI receives the included text files. Set `architectureCodex.excludedDirectories` to skip additional directories. Reports stay in memory until you quit VS Code. Each new report displays the provider and the model it reported.
 
-## Installation and development
+## Example review
 
-1. Install VS Code 1.85 or newer on the desktop and use a trusted workspace. Install and sign in to Codex CLI or Claude Code on the machine hosting the workspace.
-2. From this repository, run `npm run package` (Python 3 required). In VS Code, choose **Extensions: Install from VSIX…** and select the generated `architecture-codex-0.5.0.vsix`.
-3. If VS Code cannot find Codex, set `architectureCodex.executable` to its absolute path. On Windows, point it to `codex.exe` if your launcher is a batch file.
+Review the [checkout example](examples/checkout/demo.mjs) by selecting its parent `examples/checkout` folder. Its four JavaScript modules contain 100 lines in total. Running `node examples/checkout/demo.mjs` prints the preview and receipt totals and writes `orders.jsonl` in the current directory.
 
-Press **F5** in this repository to start an Extension Development Host. Run `npm test` with Node.js 18 or newer to execute the test suite.
+**One cart, two prices.** At exactly 5,000 cents, the screen shows 50.00 while checkout charges 45.00. The preview uses `>` and the domain uses `>=` for the same membership discount. The finding links both rules.
 
-## Review session
+![The DRY and KISS card links the two discount calculations to the example cart.](docs/screenshots/simplicity.png)
 
-The interface and review answers are in English. **Ask a question** opens a chat with the selected provider about the selected finding and keeps follow-up questions in context until you close the chat tab. The last report for each folder stays in memory across tab closures and window reloads. Quitting VS Code clears the reports.
+<details>
+<summary>The domain imports its own screen</summary>
 
-Use **Select review provider** in the view toolbar or command palette to choose **Codex** (default) or **Claude Code** for this extension. You can also change `architectureCodex.provider` in Settings. Set `architectureCodex.claudeExecutable` if Claude Code is outside PATH. Start `claude` in a terminal and use `/login` if prompted.
+The screen imports checkout, and checkout imports the screen to display its result. Returning the receipt to the caller breaks the cycle.
 
-The selected CLI receives the review source. Requests run in a temporary directory with structured output. Codex uses a read-only sandbox and Claude Code runs with built-in tools, hooks and session persistence disabled. The extension applies proposed edits through VS Code. Existing reports retain their original provider and model when the selection changes. The model line displays the identifier or identifiers reported by the CLI. If the CLI omits the model, the panel says so. Each new chat uses the selected provider throughout its conversation. [Claude Code CLI reference](https://code.claude.com/docs/en/cli-reference)
+![File relationships card showing both ends of the import cycle.](docs/screenshots/relations.png)
+
+</details>
+
+<details>
+<summary>Receipt storage is fixed inside checkout</summary>
+
+Checkout imports a file-backed writer directly. The suggested change lets callers supply the receipt writer or handle persistence themselves.
+
+![Clean Architecture finding with links to the checkout dependency and storage implementation.](docs/screenshots/architecture.png)
+
+</details>
+
+## Token usage
+
+Across three initial Codex reviews of the same four-file checkout folder (100 lines total), the mean was **15,143 tokens per review**. The CLI reported an average of 14,351 input tokens (including 0 cached) and 792 output tokens. These measurements cover the initial review only. Model, cache reuse and findings affect usage. This folder fit in one request. Larger folders can require multiple batches and additional requests to compare evidence across them. Claude Code was not benchmarked.
+
+## Development
+
+Press **F5** to launch the extension in a development window. Run `npm test` with Node.js 18+ to run its tests.
