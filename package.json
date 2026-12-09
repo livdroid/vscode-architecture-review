@@ -3,7 +3,12 @@
   "displayName": "Architecture Review",
   "description": "Review a folder recursively for dependencies and design principles.",
   "version": "0.5.0",
-  "publisher": "solid-local",
+  "publisher": "livdroid",
+  "files": [
+    "src/**",
+    "docs/screenshots/*.png",
+    "examples/**"
+  ],
   "engines": {
     "vscode": "^1.85.0"
   },

@@ -2,7 +2,7 @@
 
 Review how files in a folder work together. The extension traces imports, calls and shared rules across subfolders, then groups findings under file relationships, Clean Architecture, Clean Code, SOLID and DRY/KISS.
 
-**[Download the VSIX · v0.5.0](https://github.com/livdroid/vscode-architecture-review/releases/download/v0.5.0/architecture-codex-0.5.0.vsix)**
+**[Download the latest VSIX](https://github.com/livdroid/vscode-architecture-review/releases/latest/download/architecture-codex.vsix)**
 
 ## Quick start
 
@@ -45,3 +45,5 @@ Across three initial Codex reviews of the same four-file checkout folder (100 li
 ## Development
 
 To build the VSIX from source, run `npm run package` (Python 3 required). Press **F5** to launch the extension in a development window. Run `npm test` with Node.js 18+ to run its tests.
+
+Every push to the `release` branch runs the tests and publishes the same VSIX to GitHub Releases and the VS Code Marketplace. The package uses the major and minor version from `package.json` and the workflow run number as its patch version. Marketplace Trusted Publishing authorizes `release.yml` for this repository under the `livdroid` publisher.
