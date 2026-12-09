@@ -24,28 +24,28 @@ async function collect(folder, excluded, signal) {
     try { entries = await workspace.fs.readDirectory(uri) }
     catch (error) {
       if (!prefix) throw error
-      skipped.push(prefix + ' — lecture impossible')
+      skipped.push(prefix + ' — could not read')
       return
     }
     for (const [name, type] of entries.sort(([a],[b]) => a.localeCompare(b))) {
       signal.throwIfAborted()
       const path = prefix + name
       const child = Uri.joinPath(uri, name)
-      if (type & FileType.SymbolicLink) { skipped.push(path + ' — lien symbolique'); continue }
+      if (type & FileType.SymbolicLink) { skipped.push(path + ' — symbolic link'); continue }
       if (name === '.git' || ((type & FileType.Directory) && excluded.has(name))) {
-        skipped.push(path + ' — répertoire exclu')
+        skipped.push(path + ' — excluded directory')
         continue
       }
       if (type & FileType.Directory) { await visit(child, path + '/'); continue }
-      if (!(type & FileType.File)) { skipped.push(path + ' — type inconnu'); continue }
+      if (!(type & FileType.File)) { skipped.push(path + ' — unknown type'); continue }
       if (/^(\.env($|\.)|id_(rsa|ed25519)$)|\.(p12|pfx|key|pem)$/i.test(name)) {
-        skipped.push(path + ' — fichier de configuration sensible')
+        skipped.push(path + ' — sensitive configuration file')
         continue
       }
       let text
       try { text = open.get(child.toString())?.getText() ?? decode(await workspace.fs.readFile(child)) }
-      catch { skipped.push(path + ' — lecture impossible'); continue }
-      if (text === undefined) { skipped.push(path + ' — binaire ou encodage non reconnu'); continue }
+      catch { skipped.push(path + ' — could not read'); continue }
+      if (text === undefined) { skipped.push(path + ' — binary or unsupported encoding'); continue }
       files.push({ id: files.length, path, uri: child, text, digest: digest(text) })
     }
   }

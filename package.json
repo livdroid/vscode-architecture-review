@@ -1,8 +1,8 @@
 {
   "name": "architecture-codex",
-  "displayName": "Architecture avec Codex",
-  "description": "Revue récursive d’un dossier, de ses dépendances et de ses principes de conception.",
-  "version": "0.3.1",
+  "displayName": "Architecture Review with Codex",
+  "description": "Review a folder recursively for dependencies and design principles.",
+  "version": "0.4.0",
   "publisher": "solid-local",
   "engines": {
     "vscode": "^1.85.0"
@@ -29,7 +29,7 @@
         {
           "type": "webview",
           "id": "architectureCodex.results",
-          "name": "Architecture avec Codex",
+          "name": "Architecture Review with Codex",
           "contextualTitle": "Architecture"
         }
       ]
@@ -37,12 +37,12 @@
     "commands": [
       {
         "command": "architectureCodex.analyzeFolder",
-        "title": "Analyser un dossier avec Codex",
+        "title": "Review folder with Codex",
         "category": "Architecture"
       },
       {
         "command": "architectureCodex.rerun",
-        "title": "Relancer l’analyse du dossier",
+        "title": "Run folder review again",
         "category": "Architecture",
         "icon": "$(refresh)"
       }
@@ -64,13 +64,13 @@
       ]
     },
     "configuration": {
-      "title": "Architecture avec Codex",
+      "title": "Architecture Review with Codex",
       "properties": {
         "architectureCodex.executable": {
           "type": "string",
           "default": "codex",
           "scope": "machine",
-          "description": "Nom ou chemin absolu de la CLI Codex."
+          "description": "Command name or absolute path to Codex CLI."
         },
         "architectureCodex.excludedDirectories": {
           "scope": "resource",
@@ -88,7 +88,7 @@
             "Pods",
             ".gradle"
           ],
-          "description": "Noms exacts des répertoires à ignorer sous le dossier sélectionné. Videz cette liste pour les inclure."
+          "description": "Exact directory names to skip under the selected folder. Clear this list to include them."
         }
       }
     }

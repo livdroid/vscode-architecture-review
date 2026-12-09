@@ -2,7 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const { batches,parse,review } = require('../src/review')
 
-test('chaque ligne est incluse, y compris les très longues et les lignes vides', () => {
+test('includes every line, including long and empty lines', () => {
   const text='a\r\n'+'z'.repeat(650)+'\n\nfin\n'
   const files=[{id:0,path:'nested/file',text}]
   const restored=[]
@@ -12,10 +12,10 @@ test('chaque ligne est incluse, y compris les très longues et les lignes vides'
   assert.deepEqual(restored,text.split(/\r\n|\n/))
 })
 
-test('une dépendance entre lots pointe sur deux emplacements réels', async () => {
+test('a cross-batch dependency references two source locations', async () => {
   const files=[0,1].map(id=>({id,path:id+'/file.dart',text:'a'.repeat(65)}))
   const locations=files.map(f=>({file:f.id,start:1,end:1}))
-  const finding={topic:'relations',title:'Cycle',reason:'A et B se référencent.',suggestion:'Inverser le couplage.',locations}
+  const finding={topic:'relations',title:'Cycle',reason:'A and B refer to each other.',suggestion:'Invert the dependency.',locations}
   let comparisons=0
   const report=await review(files,async (_,prompt)=>{
     const rows=JSON.parse(prompt.split('\n').at(-1))
@@ -24,7 +24,7 @@ test('une dépendance entre lots pointe sur deux emplacements réels', async () 
       return JSON.stringify({evaluable:['relations'],findings:[finding],facts:[]})
     }
     const p=rows[0]
-    return JSON.stringify({evaluable:['clean'],findings:[],facts:[{file:p.file,start:1,end:1,detail:'Dépend de l’autre fichier.'}]})
+    return JSON.stringify({evaluable:['clean'],findings:[],facts:[{file:p.file,start:1,end:1,detail:'Depends on the other file.'}]})
   },()=>{},new AbortController().signal,200)
   assert.equal(comparisons,1)
   assert.deepEqual(report.findings,[finding])

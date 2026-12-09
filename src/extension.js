@@ -13,7 +13,7 @@ function activate(context) {
   const openChat = createChats(vscode, context, 'architectureCodex')
   const cache = sessionCache(context)
   function cacheWarning(error) {
-    window.showWarningMessage('Mémoire de session indisponible. ' + error.message)
+    window.showWarningMessage('Session cache unavailable. ' + error.message)
   }
   const workspaceKey = JSON.stringify(workspace.workspaceFolders?.map(f => f.uri.toString()) || [])
   const prefix = 'folder:' + workspaceKey + ':'
@@ -34,14 +34,14 @@ function activate(context) {
     try {
       const doc = await workspace.openTextDocument(file.uri)
       if (message.token !== state.token) return
-      if (digest(doc.getText()) !== file.digest) return window.showWarningMessage('Ce fichier a changé. Relancez l’analyse du dossier.')
+      if (digest(doc.getText()) !== file.digest) return window.showWarningMessage('This file changed. Run the folder review again.')
       const editor = await window.showTextDocument(doc)
       if (message.token !== state.token || digest(doc.getText()) !== file.digest) return
       const range = new vscode.Range(doc.lineAt(location.start - 1).range.start, doc.lineAt(location.end - 1).range.end)
       editor.setDecorations(highlight,[range])
       editor.selection = new vscode.Selection(range.start,range.start)
       editor.revealRange(range,vscode.TextEditorRevealType.InCenterIfOutsideViewport)
-    } catch (error) { window.showWarningMessage('Passage indisponible. ' + error.message) }
+    } catch (error) { window.showWarningMessage('Passage unavailable. ' + error.message) }
   }
   async function chat(message) {
     const report = state.report
@@ -57,7 +57,7 @@ function activate(context) {
         const doc = await workspace.openTextDocument(file.uri)
         if (message.token !== state.token) return
         if (digest(doc.getText()) !== file.digest) {
-          window.showWarningMessage('Le fichier ' + file.path + ' a changé. Relancez l’analyse du dossier.')
+          window.showWarningMessage('The file ' + file.path + ' changed. Run the folder review again.')
           return
         }
         excerpts.push({ file: file.path, start: loc.start, end: loc.end, code: doc.getText(new vscode.Range(
@@ -65,10 +65,10 @@ function activate(context) {
       }
       const title = finding?.title || topics[topic]
       const description = finding ? [finding.reason, finding.suggestion].join('\n') :
-        (report.evaluable.includes(topic) ? 'Aucun écart relevé dans les éléments évalués.' : 'Contexte insuffisant pour conclure.')
+        (report.evaluable.includes(topic) ? 'No issues found in the reviewed code.' : 'More context is needed to assess this topic.')
       openChat([state.token, topic, message.finding].join('/'), title, description,
         { folder: folder.path, topic: topics[topic], title, description, excerpts }, folder)
-    } catch (error) { window.showWarningMessage('Discussion indisponible. ' + error.message) }
+    } catch (error) { window.showWarningMessage('Chat unavailable. ' + error.message) }
   }
   async function restore(uri, expectedState) {
     if (!uri || state !== expectedState) return
@@ -84,9 +84,9 @@ function activate(context) {
     try {
       const keys = await cache('keys')
       const folders = keys.filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length))
-      if (!folders.length) return window.showInformationMessage('Aucun dossier analysé pendant cette session.')
+      if (!folders.length) return window.showInformationMessage('No folders reviewed in this session.')
       const picked = await window.showQuickPick(folders.map(uri => ({ label: vscode.Uri.parse(uri).fsPath, uri })), {
-        placeHolder: 'Ouvrir une analyse de dossier conservée en mémoire'
+        placeHolder: 'Open a folder review from this session'
       })
       if (picked) await restore(picked.uri, state)
     } catch (error) { cacheWarning(error) }
@@ -95,7 +95,7 @@ function activate(context) {
   cache('get', latest).then(uri => restore(uri, initial)).catch(cacheWarning)
   async function run(uri) {
     if (!uri) {
-      const selected = await window.showOpenDialog({canSelectFiles:false,canSelectFolders:true,canSelectMany:false,openLabel:'Analyser le dossier'})
+      const selected = await window.showOpenDialog({canSelectFiles:false,canSelectFolders:true,canSelectMany:false,openLabel:'Review folder'})
       if (!selected?.length) return
       uri = selected[0]
     }
@@ -103,7 +103,7 @@ function activate(context) {
     const active = new AbortController()
     controller = active
     folder = uri
-    const current = {token:randomUUID(),message:'Inventaire des fichiers…'}
+    const current = {token:randomUUID(),message:'Scanning files…'}
     state = current
     refresh()
     try {
@@ -115,8 +115,8 @@ function activate(context) {
           const {files,skipped} = await collect(uri,new Set(config.get('excludedDirectories')),active.signal)
           active.signal.throwIfAborted()
           current.skipped = skipped
-          if (!files.length) {current.message='Aucun fichier texte à analyser.';return}
-          current.message = 'Analyse de ' + files.length + ' fichier(s)…'
+          if (!files.length) {current.message='No text files to review.';return}
+          current.message = 'Reviewing ' + files.length + ' file(s)…'
           refresh()
           const ask = (schema,prompt) => request(config.get('executable','codex'),schema,prompt,active.signal)
           const report = await review(files,ask,message=>progress.report({message}),active.signal)
@@ -132,7 +132,7 @@ function activate(context) {
         } finally {cancel.dispose()}
       })
     } catch(error) {
-      current.message = active.signal.aborted ? 'Analyse annulée.' : 'Échec de l’analyse. ' + error.message
+      current.message = active.signal.aborted ? 'Review canceled.' : 'Review failed. ' + error.message
     } finally {if (state === current) {controller=undefined;refresh()}}
   }
   context.subscriptions.push(highlight, commands.registerCommand('architectureCodex.analyzeFolder',run),

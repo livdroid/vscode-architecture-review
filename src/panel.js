@@ -8,26 +8,26 @@ function render(state) {
   let content = ''
   if (state.report) {
     const { findings, evaluable } = state.report
-    content += '<p>' + state.files.length + ' fichier(s) analysé(s) · ' + findings.length + ' constat(s)</p>'
+    content += '<p>' + state.files.length + ' file(s) reviewed · ' + findings.length + ' finding(s)</p>'
     for (const [key,label] of Object.entries(topics)) {
       const cards = findings.map((f,i) => {
         if (f.topic !== key) return ''
         const links = f.locations.map((loc,j) =>
           '<button class="link" data-f="' + i + '" data-l="' + j + '">' + escape(state.files[loc.file].path) +
           ' · L' + loc.start + (loc.end !== loc.start ? '–' + loc.end : '') + '</button>').join('')
-        return '<li><strong>' + escape(f.title) + '</strong><p>' + escape(f.reason) + '</p><p><b>Correction possible</b><br>' +
+        return '<li><strong>' + escape(f.title) + '</strong><p>' + escape(f.reason) + '</p><p><b>Suggested fix</b><br>' +
           escape(f.suggestion) + '</p>' + links + chatButton(i) + '</li>'
       }).join('')
       const status = cards ? 'issue' : evaluable.includes(key) ? 'ok' : 'unknown'
       const icon = {issue:'✕',ok:'✓',unknown:'?'}[status]
       const detail = cards ? '<ul>' + cards + '</ul>' :
-        '<p>' + (status === 'ok' ? 'Aucun écart relevé dans les éléments évalués.' : 'Contexte insuffisant pour conclure.') + '</p>' + chatButton()
+        '<p>' + (status === 'ok' ? 'No issues found in the reviewed code.' : 'More context is needed to assess this topic.') + '</p>' + chatButton()
       content += '<details data-topic="' + key + '"><summary><span class="' + status + '">' + icon + '</span> ' + label + '</summary>' + detail + '</details>'
     }
   }
-  if (state.skipped?.length) content += '<details><summary>Éléments ignorés (' + state.skipped.length + ')</summary><p>' +
+  if (state.skipped?.length) content += '<details><summary>Skipped items (' + state.skipped.length + ')</summary><p>' +
     state.skipped.map(escape).join('<br>') + '</p></details>'
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'">
   <style nonce="${nonce}">body{font-family:var(--vscode-font-family);color:var(--vscode-foreground);padding:4px 8px;overflow-wrap:anywhere}
   button,summary{font:inherit;cursor:pointer}summary{padding:5px 0}button:focus-visible,summary:focus-visible{outline:1px solid var(--vscode-focusBorder)}
@@ -37,7 +37,7 @@ function render(state) {
   .link{display:block;text-align:left;background:transparent;color:var(--vscode-textLink-foreground);padding:3px 0;overflow-wrap:anywhere}.link:hover{text-decoration:underline}
   .ok{color:var(--vscode-testing-iconPassed)}.issue{color:var(--vscode-testing-iconFailed)}.unknown{color:var(--vscode-descriptionForeground)}
   p{line-height:1.45;margin:6px 0}</style></head>
-  <body data-token="${escape(state.token)}"><button id="choose">Choisir un dossier</button> <button id="history">Analyses de la session</button>
+  <body data-token="${escape(state.token)}"><button id="choose">Choose folder</button> <button id="history">Session reviews</button>
   ${state.message ? '<p role="status">' + escape(state.message) + '</p>' : ''}${content}
   <script nonce="${nonce}">const api=acquireVsCodeApi();
   document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
