@@ -1,0 +1,96 @@
+{
+  "name": "architecture-codex",
+  "displayName": "Architecture avec Codex",
+  "description": "Revue récursive d’un dossier, de ses dépendances et de ses principes de conception.",
+  "version": "0.3.1",
+  "publisher": "solid-local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "main": "./src/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "python3 scripts/package.py"
+  },
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "architectureCodex.results",
+          "name": "Architecture avec Codex",
+          "contextualTitle": "Architecture"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "architectureCodex.analyzeFolder",
+        "title": "Analyser un dossier avec Codex",
+        "category": "Architecture"
+      },
+      {
+        "command": "architectureCodex.rerun",
+        "title": "Relancer l’analyse du dossier",
+        "category": "Architecture",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "architectureCodex.analyzeFolder",
+          "when": "explorerResourceIsFolder",
+          "group": "navigation@9"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "architectureCodex.rerun",
+          "when": "view == architectureCodex.results",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Architecture avec Codex",
+      "properties": {
+        "architectureCodex.executable": {
+          "type": "string",
+          "default": "codex",
+          "scope": "machine",
+          "description": "Nom ou chemin absolu de la CLI Codex."
+        },
+        "architectureCodex.excludedDirectories": {
+          "scope": "resource",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "node_modules",
+            ".dart_tool",
+            ".venv",
+            "__pycache__",
+            "build",
+            "dist",
+            "Pods",
+            ".gradle"
+          ],
+          "description": "Noms exacts des répertoires à ignorer sous le dossier sélectionné. Videz cette liste pour les inclure."
+        }
+      }
+    }
+  }
+}
