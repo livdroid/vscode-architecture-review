@@ -2,10 +2,12 @@
 
 Review how files in a folder work together. The extension traces imports, calls and shared rules across subfolders, then groups findings under file relationships, Clean Architecture, Clean Code, SOLID and DRY/KISS.
 
+**[Download the VSIX · v0.5.0](https://github.com/livdroid/vscode-architecture-review/releases/download/v0.5.0/architecture-codex-0.5.0.vsix)**
+
 ## Quick start
 
 1. Install VS Code 1.85+ and sign in to Codex CLI or Claude Code on the machine hosting the workspace.
-2. Clone this repository and run `npm run package` (Python 3 required). In VS Code, choose **Extensions: Install from VSIX…** and select the generated file.
+2. Download the VSIX above. In VS Code, run **Extensions: Install from VSIX…** and select the downloaded file.
 3. Open a trusted workspace. In the review view, use **Select review provider** to choose Codex or Claude Code.
 
 Right-click a folder in the Explorer and select **Review folder**. Open a finding and click a filename to highlight the cited lines. **Ask a question** starts a chat about that finding. The selected CLI receives the included text files. Set `architectureCodex.excludedDirectories` to skip additional directories. Reports stay in memory until you quit VS Code. Each new report displays the provider and the model it reported.
@@ -42,4 +44,4 @@ Across three initial Codex reviews of the same four-file checkout folder (100 li
 
 ## Development
 
-Press **F5** to launch the extension in a development window. Run `npm test` with Node.js 18+ to run its tests.
+To build the VSIX from source, run `npm run package` (Python 3 required). Press **F5** to launch the extension in a development window. Run `npm test` with Node.js 18+ to run its tests.
