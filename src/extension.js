@@ -146,6 +146,7 @@ function activate(context) {
         view=resolved
         view.webview.options={enableScripts:true,localResourceRoots:[]}
         const listener=view.webview.onDidReceiveMessage(m=>{
+          if(m?.action==='selectModel') return commands.executeCommand('architectureCodex.selectModel')
           if(m?.action==='history') return history()
           if(m?.action==='chat') return chat(m)
           if(m?.action==='choose') return run()

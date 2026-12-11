@@ -16,7 +16,7 @@ Review how files in a folder work together. The extension traces imports, calls 
 
 Right-click a folder in the Explorer and select **Review folder**. Open a finding and click a filename to highlight the cited lines. **Ask a question** starts a chat about that finding. The selected provider receives the included text files. Set `architectureCodex.excludedDirectories` to skip additional directories. Reports stay in memory until you quit VS Code.
 
-GitHub Copilot uses the first Copilot model available to this extension in VS Code. Allow model access when prompted. The report displays the model ID used.
+Use **Select review model** in the review view toolbar to choose a model for the current provider. Codex and Claude also accept an exact model ID. Copilot lists models available to your VS Code account. Each provider remembers its selection for reviews, fixes and chat. Choose **Provider default** to reset a CLI or Copilot selection. The report displays the model used when the provider reports it.
 
 Choose **Switch provider** inside an open chat or **Select review provider** in the review view. The next request uses the new provider. In a chat, it receives the finding and conversation so far. A reply already in progress finishes with its original provider unless you choose **Cancel reply**.
 

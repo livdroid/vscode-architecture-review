@@ -58,6 +58,12 @@
         "title": "Select review provider",
         "category": "Architecture Review",
         "icon": "$(settings-gear)"
+      },
+      {
+        "command": "architectureCodex.selectModel",
+        "title": "Select review model",
+        "category": "Architecture Review",
+        "icon": "$(symbol-parameter)"
       }
     ],
     "menus": {
@@ -78,6 +84,11 @@
           "command": "architectureCodex.selectProvider",
           "when": "view == architectureCodex.results",
           "group": "navigation@20"
+        },
+        {
+          "command": "architectureCodex.selectModel",
+          "when": "view == architectureCodex.results",
+          "group": "navigation@21"
         }
       ]
     },
@@ -124,6 +135,24 @@
           "default": "claude",
           "scope": "machine",
           "description": "Command name or absolute path to the Claude Code executable."
+        },
+        "architectureCodex.codexModel": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Model selected for Codex. Leave empty to use the provider default."
+        },
+        "architectureCodex.claudeModel": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Model selected for Claude Code. Leave empty to use the provider default."
+        },
+        "architectureCodex.copilotModel": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Model selected for GitHub Copilot. Leave empty to use the provider default."
         }
       }
     }

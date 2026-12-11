@@ -38,7 +38,7 @@ function render(state) {
   .link{display:block;text-align:left;background:transparent;color:var(--vscode-textLink-foreground);padding:3px 0;overflow-wrap:anywhere}.link:hover{text-decoration:underline}
   .ok{color:var(--vscode-testing-iconPassed)}.issue{color:var(--vscode-testing-iconFailed)}.unknown{color:var(--vscode-descriptionForeground)}
   p{line-height:1.45;margin:6px 0}</style></head>
-  <body data-token="${escape(state.token)}"><button id="choose">Choose folder</button> <button id="history">Session reviews</button>
+  <body data-token="${escape(state.token)}"><button id="choose">Choose folder</button> <button id="selectModel">Select review model…</button> <button id="history">Session reviews</button>
   ${state.message ? '<p role="status">' + escape(state.message) + '</p>' : ''}${content}
   <script nonce="${nonce}">const api=acquireVsCodeApi();
   document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -46,7 +46,7 @@ function render(state) {
       api.postMessage({action:'chat',token:document.body.dataset.token,topic:b.closest('details').dataset.topic,
         finding:b.hasAttribute('data-index')?Number(b.dataset.index):null});return;
     }
-    api.postMessage(b.id==='choose'||b.id==='history'?{action:b.id}:{action:'open',token:document.body.dataset.token, finding:Number(b.dataset.f), location:Number(b.dataset.l)});
+    api.postMessage(['choose','history','selectModel'].includes(b.id)?{action:b.id}:{action:'open',token:document.body.dataset.token, finding:Number(b.dataset.f), location:Number(b.dataset.l)});
   });</script></body></html>`
 }
 module.exports = { render }
